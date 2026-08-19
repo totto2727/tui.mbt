@@ -5,8 +5,9 @@
 # Default target (js for browser compatibility)
 target := "js"
 
-# Default task: check and test
-default: check test
+# Default task: list available recipes
+default:
+    @just --list
 
 # Format code (whole workspace)
 fmt:
