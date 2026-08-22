@@ -113,7 +113,7 @@ fn scroll_line(state : DemoState, height : Int) -> String {
 
 ///|
 fn parse_env_int(name : String) -> Int? {
-  match @sys.get_env_var(name) {
+  match @env.get_env_var(name) {
     Some(text) =>
       try @string.parse_int(text) catch {
         _ => None
@@ -126,7 +126,7 @@ fn parse_env_int(name : String) -> Int? {
 
 ///|
 fn load_custom_asset(base_id : Int) -> ImageAssetEntry? {
-  match @sys.get_env_var("KITTY_IMAGE_PATH") {
+  match @env.get_env_var("KITTY_IMAGE_PATH") {
     Some(path) =>
       if path.length() == 0 {
         None
@@ -511,8 +511,24 @@ async fn main {
     last_dirty_images: 0,
     last_dirty_total: 0,
   }
+  let ticker_id : Ref[Int?] = Ref(None)
   @tui.print_raw(hide_cursor() + clear_screen() + cursor_to(1, 1))
   @tui.enable_raw_mode()
+  let resources_cleaned = Ref(false)
+  fn cleanup_resources() {
+    if !resources_cleaned.val {
+      resources_cleaned.val = true
+      match ticker_id.val {
+        Some(id) => @io.stop_render_ticker(id)
+        None => ()
+      }
+      ticker_id.val = None
+      @tui.print_raw(kitty_delete_all_visible())
+      @tui.print_raw(show_cursor())
+      @tui.cleanup_stdin()
+    }
+  }
+  defer cleanup_resources()
   @tui.print_raw(transmit_assets(rect_assets))
   @tui.print_raw(transmit_assets(image_assets))
   state.last_dirty_rects = state.rects.length()
@@ -522,7 +538,6 @@ async fn main {
   @tui.print_raw(render_status(state))
   let fps = if state.target_fps <= 0 { 30 } else { state.target_fps }
   let ticker_interval_ms = 1000 / fps
-  let mut ticker_id : Int? = None
   let mut running = true
   while running {
     let key = @tui.read_key()
@@ -542,8 +557,8 @@ async fn main {
     if event.is_char('a') {
       state.auto = !state.auto
       if state.auto {
-        if ticker_id is None {
-          ticker_id = Some(
+        if ticker_id.val is None {
+          ticker_id.val = Some(
             @io.start_render_ticker(ticker_interval_ms, fn() {
               if state.auto {
                 let diff = step_scene(
@@ -558,11 +573,11 @@ async fn main {
           )
         }
       } else {
-        match ticker_id {
+        match ticker_id.val {
           Some(id) => @io.stop_render_ticker(id)
           None => ()
         }
-        ticker_id = None
+        ticker_id.val = None
       }
       need_status = true
     }
@@ -592,11 +607,5 @@ async fn main {
       @tui.print_raw(render_status(state))
     }
   }
-  match ticker_id {
-    Some(id) => @io.stop_render_ticker(id)
-    None => ()
-  }
-  @tui.print_raw(kitty_delete_all_visible())
-  @tui.print_raw(show_cursor())
-  @tui.cleanup_stdin()
+  cleanup_resources()
 }

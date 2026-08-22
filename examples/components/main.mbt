@@ -456,6 +456,16 @@ async fn main {
   @tui.print_raw(VNodeApp::init_terminal())
   @tui.enable_raw_mode()
   @tui.print_raw(@tui.enable_mouse_all())
+  let terminal_cleaned = Ref(false)
+  fn cleanup_terminal() {
+    if !terminal_cleaned.val {
+      terminal_cleaned.val = true
+      @tui.print_raw(@tui.disable_mouse_all())
+      @tui.cleanup_stdin()
+      @tui.print_raw(VNodeApp::restore_terminal())
+    }
+  }
+  defer cleanup_terminal()
 
   // Initial render
   @tui.print_raw(app.render_frame(render_ui()))
@@ -696,8 +706,6 @@ async fn main {
   }
 
   // Restore terminal
-  @tui.print_raw(@tui.disable_mouse_all())
-  @tui.cleanup_stdin()
-  @tui.print_raw(VNodeApp::restore_terminal())
+  cleanup_terminal()
   println("Goodbye!")
 }

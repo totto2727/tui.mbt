@@ -16,11 +16,9 @@ Supported targets: `js`, `native`
 
 ## Installation
 
-```json
-{
-  "deps": {
-    "mizchi/tui": "0.9.0"
-  }
+```toml
+import {
+  "mizchi/tui@0.10.1",
 }
 ```
 

@@ -38,7 +38,7 @@ pub fn Color::is_transparent(self : Color) -> Bool {
 }
 
 ///|
-pub impl Eq for Color with equal(self, other) {
+pub impl Eq for Color with fn equal(self, other) {
   self.r == other.r &&
   self.g == other.g &&
   self.b == other.b &&
@@ -79,7 +79,7 @@ pub fn CharCell::styled(c : Char, fg : Color, bg : Color) -> CharCell {
 }
 
 ///|
-pub impl Eq for CharCell with equal(self, other) {
+pub impl Eq for CharCell with fn equal(self, other) {
   self.char == other.char &&
   self.fg == other.fg &&
   self.bg == other.bg &&
@@ -781,5 +781,5 @@ pub fn CharBuffer::get_row_text(self : CharBuffer, row : Int) -> String {
       buf.write_char(' ')
     }
   }
-  buf.to_string().trim().to_string()
+  buf.to_string().trim().to_owned()
 }

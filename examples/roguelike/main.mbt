@@ -499,7 +499,6 @@ fn push_log(log : Array[String], msg : String) -> Array[String] {
   next.push(msg)
   if next.length() > 6 {
     let _ = next.remove(0)
-
   }
   next
 }
@@ -1080,11 +1079,15 @@ async fn main {
   let seed = width * 97 + height * 13
   let init_state = init_game(width, height, seed)
   let state = @signals.signal(init_state)
-  let (app, cleanup) = @vnode.init_vnode_terminal(
-    width,
-    height,
-    @tui.print_raw,
-  )
+  let (app, cleanup) = @vnode.init_vnode_terminal(width, height, @tui.print_raw)
+  let terminal_cleaned = Ref(false)
+  fn cleanup_terminal() {
+    if !terminal_cleaned.val {
+      terminal_cleaned.val = true
+      cleanup()
+    }
+  }
+  defer cleanup_terminal()
   fn render_ui() -> TuiNode {
     render_game_ui(width, height, state.get())
   }
@@ -1115,6 +1118,6 @@ async fn main {
       @tui.print_raw(app.render_frame(render_ui()))
     }
   }
-  cleanup()
+  cleanup_terminal()
   println("Goodbye!")
 }
