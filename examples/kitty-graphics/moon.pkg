@@ -3,13 +3,12 @@ import {
   "mizchi/tui/io",
   "mizchi/tui/image",
   "moonbitlang/async",
-  "moonbitlang/core/buffer",
+  "moonbitlang/core/env",
   "moonbitlang/core/math",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/string",
-  "moonbitlang/x/sys",
 }
 
-options(
-  "is-main": true,
-)
+supported_targets = "js"
+
+pkgtype(kind: "executable")

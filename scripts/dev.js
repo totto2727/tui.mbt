@@ -133,7 +133,7 @@ function shouldWatch(filePath) {
   const basename = path.basename(filePath);
 
   // Check extension
-  if (!WATCH_EXTENSIONS.has(ext) && basename !== 'moon.pkg' && basename !== 'moon.mod.json') {
+  if (!WATCH_EXTENSIONS.has(ext) && basename !== 'moon.pkg' && basename !== 'moon.mod') {
     return false;
   }
 

@@ -186,6 +186,15 @@ async fn main {
 
   // Enable raw mode for key input
   @tui.enable_raw_mode()
+  let terminal_cleaned = Ref(false)
+  fn cleanup_terminal() {
+    if !terminal_cleaned.val {
+      terminal_cleaned.val = true
+      @tui.cleanup_stdin()
+      pr(show_cursor())
+    }
+  }
+  defer cleanup_terminal()
 
   // Event loop
   let mut running = true
@@ -277,8 +286,7 @@ async fn main {
   }
 
   // Restore terminal
-  @tui.cleanup_stdin()
-  pr(show_cursor())
+  cleanup_terminal()
   if completed.get() {
     prln("")
     prln(

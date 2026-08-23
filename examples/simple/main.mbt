@@ -57,6 +57,15 @@ async fn main {
   // Initialize terminal
   @tui.print_raw(VNodeApp::init_terminal())
   @tui.enable_raw_mode()
+  let terminal_cleaned = Ref(false)
+  fn cleanup_terminal() {
+    if !terminal_cleaned.val {
+      terminal_cleaned.val = true
+      @tui.cleanup_stdin()
+      @tui.print_raw(VNodeApp::restore_terminal())
+    }
+  }
+  defer cleanup_terminal()
 
   // Initial render
   @tui.print_raw(app.render_frame(render_ui()))
@@ -94,7 +103,6 @@ async fn main {
   }
 
   // Restore terminal
-  @tui.cleanup_stdin()
-  @tui.print_raw(VNodeApp::restore_terminal())
+  cleanup_terminal()
   println("Goodbye!")
 }
