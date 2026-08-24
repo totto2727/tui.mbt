@@ -18,7 +18,7 @@ Supported targets: `js`, `native`
 
 ```toml
 import {
-  "mizchi/tui@0.10.1",
+  "mizchi/tui@0.10.0",
 }
 ```
 
