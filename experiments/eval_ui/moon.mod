@@ -3,7 +3,7 @@ name = "experiment-eval-ui"
 version = "0.0.0"
 
 import {
-  "mizchi/tui@0.10.1",
+  "mizchi/tui@0.10.0",
 }
 
 preferred_target = "js"
